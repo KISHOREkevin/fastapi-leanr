@@ -12,39 +12,3 @@ async def lifespan(app:FastAPI):
 
 app=FastAPI(lifespan=lifespan)
 
-posts=[]
-
-@app.get("/hello-world")
-def helloWorld():
-    return {"message":"hello world"}
-
-@app.get("/posts")
-def getPosts() -> list[PostCreate]:
-    if len(posts) == 0:
-        raise HTTPException(status_code=404,detail="No posts found")
-    return posts
-
-
-@app.get("/posts/{id}")
-def getSinglePost(id:int) -> PostCreate:
-    try:
-        post=posts[id]
-        if not post:
-            raise HTTPException(status_code=404,detail="post not found")
-        return post
-    except IndexError:
-        raise HTTPException(status_code=404,detail="post not found")
-    
-
-@app.post("/posts")
-def createPost(post:PostCreate) -> PostCreate:
-    posts.append(post)
-    return post
-
-@app.delete("/posts/{id}")
-def deletePost(id:int):
-    try:
-        posts.pop(id)
-        return {"message":"post deleted successfully"}
-    except IndexError:
-        raise HTTPException(status_code=404,detail="post not found")
